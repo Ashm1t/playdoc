@@ -14,7 +14,8 @@ Version 1.0 controls one computer. That is the beginning, not the plan's end.
 <p align="center"><img src="docs/screens/typing.png" alt="Portrait typing canvas" width="300"></p>
 
 Click a text box on your computer and the phone turns upright into a typing canvas.
-You can edit what you wrote, and drag on the canvas to keep moving the mouse.
+You can edit what you wrote, drag on the canvas to keep moving the mouse, and use the
+Left and Right buttons above the keyboard to click. Clicking starts a fresh canvas.
 
 ## Get started
 
