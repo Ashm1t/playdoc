@@ -12,7 +12,7 @@ LETTERS = {  # (path on a 200-unit-tall grid, advance width, tilt, lift)
     'C': ('M112 34C96 10 80 0 62 0C-21 0 -21 200 62 200C80 200 96 190 112 166', 112, -8, 4),
 }
 
-def letter(ch, x, y, grad):
+def letter(ch, x, y, grad, shine=True):
     d, w, tilt, lift = LETTERS[ch]
     t = f'translate({x} {y + lift}) rotate({tilt} {w/2} 100)'
     path = lambda dx, dy, colour, width, extra='': (
@@ -24,7 +24,8 @@ def letter(ch, x, y, grad):
     out.append(path(0, 0, '#0a0001', 76))
     out.append(path(0, 0, '#ffd9d4', 62))
     out.append(path(0, 0, f'url(#{grad})', 52))
-    out.append(path(-9, -10, '#fff', 8, 'opacity=".85" stroke-dasharray="70 46 14 400"'))
+    if shine:
+        out.append(path(-9, -10, '#fff', 8, 'opacity=".85" stroke-dasharray="70 46 14 400"'))
     return ''.join(out)
 
 def star(x, y, r, o=1):
@@ -49,25 +50,17 @@ def banner():
     W, H, gap = 1600, 800, 74
     word = 'PLAYDOC'
     total = sum(LETTERS[c][1] for c in word) + gap * (len(word) - 1)
-    x, y = (W - total) / 2, 270
+    x, y = (W - total) / 2, 262
     body = [f'<rect width="{W}" height="{H}" fill="url(#bg)"/>',
-            f'<rect width="{W}" height="{H}" fill="url(#dots)" mask="url(#corner)" opacity=".38"/>']
-    for i, r in enumerate((250, 330, 430, 560, 720)):
-        body.append(f'<ellipse cx="800" cy="385" rx="{r*1.25}" ry="{r*.46}" transform="rotate(-9 800 385)" fill="none" stroke="#ff3b30" stroke-width="{2 if i % 2 else 1}" opacity="{.42 - i*.06}" stroke-dasharray="{"2 10" if i == 2 else "none"}"/>')
+            f'<rect width="{W}" height="{H}" fill="url(#dots)" mask="url(#corner)" opacity=".34"/>']
     for c in word:
-        body.append(letter(c, x, y, 'chrome'))
+        body.append(letter(c, x, y, 'chrome', shine=False))
         x += LETTERS[c][1] + gap
-    random.seed(7)
-    body += [star(random.randint(60, W - 60), random.choice([random.randint(60, 200), random.randint(560, 720)]), random.randint(5, 13), .7) for _ in range(14)]
-    body += [star(188, 262, 46), star(1452, 470, 30), star(905, 232, 18)]
-    text = lambda x, y, s, size, sp, fill, anchor='middle', extra='': (
-        f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="Bahnschrift, sans-serif" font-weight="700" font-size="{size}" letter-spacing="{sp}" fill="{fill}" {extra}>{s}</text>')
-    body.append(text(807, 622, 'TODAY, ASHTOP. TOMORROW, THE WORLD.', 34, 14, '#ffd9d4'))
-    body.append('<rect x="622" y="96" width="356" height="44" rx="22" fill="none" stroke="#ff3b30" stroke-width="2"/>')
-    body.append(text(804, 125, 'POINT. PLAY. CONTROL.', 17, 5, '#ff6f63'))
-    body.append(text(64, 752, 'VOL. 1.0', 20, 6, '#ff6f63', 'start'))
-    body.append(text(W - 58, 752, 'CONTROL DECK', 20, 6, '#ff6f63', 'end'))
-    body.append(f'<rect width="{W}" height="{H}" fill="url(#scan)" opacity=".22"/>')
+    body.append(star(1452, 470, 34))   # one glint, where the light would catch
+    # The line sits under the end of the word like a signature, in plain lowercase.
+    body.append('<text x="1446" y="604" text-anchor="end" font-family="Franklin Gothic Medium, sans-serif" font-style="italic" '
+                'font-size="44" letter-spacing="-.5" fill="#f4e4e1">today, ashtop. tomorrow, the world.</text>')
+    body.append(f'<rect width="{W}" height="{H}" fill="url(#scan)" opacity=".16"/>')
     return W, H, f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">{defs(-20, 225)}{"".join(body)}</svg>'
 
 def icon():
