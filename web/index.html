@@ -436,7 +436,21 @@ function show(name) {
       run();
     });
     grp.appendChild(g);
+    dodgeHoles(g, x, y);
   });
+}
+// A camera can sit over a key on the edge of the screen: move its icon and label the shortest way out.
+function dodgeHoles(g, x, y) {
+  const ic = g.querySelector('.ic'), label = g.querySelector('text');
+  const half = Math.max(16, label.getComputedTextLength() / 2), top = y - 20, bottom = y + 22;
+  for (const [l, t, r, b] of screenShape().holes) {
+    if (l >= x + half || r <= x - half || t >= bottom || b <= top) continue;
+    const across = (l + r) / 2 < innerWidth / 2 ? r + 6 + half - x : l - 6 - half - x;
+    const along = (t + b) / 2 < y ? b + 3 - top : t - 3 - bottom;
+    const [dx, dy] = Math.abs(across) < Math.abs(along) ? [across, 0] : [0, along];
+    ic.setAttribute('transform', `translate(${f1(dx)} ${f1(dy)}) ${ic.getAttribute('transform')}`);
+    label.setAttribute('x', f1(x + dx)); label.setAttribute('y', f1(+label.getAttribute('y') + dy));
+  }
 }
 
 /* ---------- trackpad: the landscape glass, and the typing canvas ---------- */

@@ -2,7 +2,7 @@
 
 # Playdoc
 
-**Your Android phone, turned into a red control deck for your Windows computer.**
+**Your phone, turned into a red control deck for your Windows computer.**
 Trackpad, mouse buttons, keyboard, clipboard, file transfer and shortcut keys, on one curved panel.
 
 Version 1.0 controls one computer. That is the beginning, not the plan's end.
@@ -24,6 +24,10 @@ Left and Right buttons above the keyboard to click. Clicking starts a fresh canv
 3. Put the computer and phone on the same [Tailscale](https://tailscale.com/) network.
 4. Run `playdoc-bridge.exe`. Windows may warn that it is unsigned (**More info**, then **Run anyway**). Allow it through the firewall.
 5. In the app, tap **Scan code** and point at the QR code in the bridge window.
+
+**iPhone (iOS 17 or newer, experimental):** download `Playdoc.ipa` and install it with [Sideloadly](https://sideloadly.io/) or [AltStore](https://altstore.io/) using your Apple ID.
+Trust the profile under **Settings > General > VPN & Device Management**, and turn on Developer Mode if asked.
+With a free Apple ID it has to be reinstalled every 7 days. It has been launched in the iOS Simulator, not yet tried on a real iPhone.
 
 **Without Tailscale:** run `playdoc-bridge.exe --lan` with both devices on the same Wi-Fi.
 That traffic is **not encrypted**, so use it only on a network you trust.
@@ -83,6 +87,7 @@ cd ..\android
 | `bridge/` | The Windows bridge, in Rust |
 | `web/` | The deck interface, shared by the app and the bridge |
 | `android/` | The native Android shell |
+| `ios/` | The iPhone shell, built on macOS with `bash ios/build.sh` |
 | `assets/` | Logo and icon |
 
 ## Where this is going

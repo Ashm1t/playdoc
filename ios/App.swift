@@ -98,6 +98,12 @@ final class DeckController: UIViewController, WKUIDelegate, WKNavigationDelegate
         web.evaluateJavaScript("window.layout && layout()")
     }
 
+    /// Turning the phone end for end moves the camera to the other side without changing the size.
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        web?.evaluateJavaScript("window.layout && layout()")
+    }
+
     @objc private func keyboardHidden() {
         if typing { web.evaluateJavaScript("closeKeys()") }
     }
