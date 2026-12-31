@@ -14,7 +14,7 @@
   <dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>icon60</string></array></dict></dict>
   <key>DTPlatformName</key><string>iphoneos</string>
   <key>LSRequiresIPhoneOS</key><true/>
-  <key>MinimumOSVersion</key><string>16.0</string>
+  <key>MinimumOSVersion</key><string>17.0</string>
   <key>UIDeviceFamily</key><array><integer>1</integer></array>
   <key>UILaunchScreen</key><dict/>
   <key>UIRequiresFullScreen</key><true/>

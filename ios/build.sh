@@ -14,6 +14,6 @@ bundle() {   # sdk, target triple, output folder
   sips -z 180 180 assets/icon.png --out "$app/icon60@3x.png" >/dev/null
 }
 
-bundle iphoneos arm64-apple-ios16.0 "$out/Payload"
+bundle iphoneos arm64-apple-ios17.0 "$out/Payload"
 (cd "$out" && zip -qr Playdoc.ipa Payload)
-bundle iphonesimulator "$(uname -m)-apple-ios16.0-simulator" "$out/sim"
+bundle iphonesimulator "$(uname -m)-apple-ios17.0-simulator" "$out/sim"
