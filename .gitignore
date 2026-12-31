@@ -1,1 +1,9 @@
 bridge/target/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+dist/
+docs/guide.*
+docs/*.pdf
+docs/deck.v1.html

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=resizes-content">
 <meta name="theme-color" content="#070203">
-<title>Ashtop Deck</title>
+<title>Playdoc</title>
 <style>
   :root{
     --line:#ff3b30; --hot:#ff6f63; --text:#ffb3aa; --ink:#ffe6e2; --dim:#8f2a23; --deep:#3a0d0a;
@@ -23,7 +23,7 @@
     var(--bg)}
 
   /* ================= deck (landscape instrument) ================= */
-  #deck{position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);
+  #deck{position:fixed;inset:0;
     touch-action:none;animation:deckin .4s cubic-bezier(.2,.8,.2,1) both}
   #pad{position:absolute;inset:0;contain:strict;background:
     linear-gradient(155deg,rgba(255,120,105,.10),transparent 32%),
@@ -82,19 +82,10 @@
   .key:active .ic .fl,.key.hit .ic .fl,.click.on .ic .fl{fill:#160202;stroke:none}
   .key{animation:keyin .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms);transform-origin:var(--cx) var(--cy)}
 
-  /* ================= typing (portrait) ================= */
-  #type{display:none;flex-direction:column;gap:9px;height:100%;
-    padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
-    animation:rise .32s cubic-bezier(.2,.8,.2,1) both}
+  /* ================= typing (portrait): only the red canvas ================= */
+  #type{display:none;height:100%;padding:4px;animation:rise .32s cubic-bezier(.2,.8,.2,1) both}
   body.typing #deck{display:none} body.typing #type{display:flex}
-  .thead{display:flex;align-items:center;gap:9px;flex:none;height:24px;padding:0 4px}
-  .thead .nm{font-size:15px;font-weight:700;letter-spacing:.3em;color:var(--ink)}
-  .thead .ch{font:500 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--text)}
-  .thead .st{margin-left:auto;font:500 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--warn)}
-  .rule{flex:none;height:7px;margin:-3px 0 0;border-top:1px solid var(--line);opacity:.8;
-    background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 6px) 0 0/100% 4px no-repeat,
-               repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 30px) 0 0/100% 7px no-repeat}
-  .glass{flex:1;min-height:0;position:relative;border:1px solid var(--line);border-radius:3px 30px 3px 3px;overflow:hidden;
+  .glass{flex:1;min-width:0;min-height:0;position:relative;border:1px solid var(--line);border-radius:var(--corner,30px);overflow:hidden;
     box-shadow:0 0 0 3px rgba(255,59,48,.10),inset 0 0 34px rgba(255,59,48,.12);
     background:
       linear-gradient(155deg,rgba(255,120,105,.12),transparent 30%),
@@ -102,47 +93,25 @@
       linear-gradient(45deg,#1b0708 25%,transparent 25%,transparent 75%,#1b0708 75%) 0 0/6px 6px,
       linear-gradient(45deg,#1b0708 25%,transparent 25%,transparent 75%,#1b0708 75%) 3px 3px/6px 6px,
       #0c0304}
-  .glass::before,.glass::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;border:solid var(--hot)}
-  .glass::before{left:6px;top:6px;border-width:1.5px 0 0 1.5px}
-  .glass::after{right:6px;bottom:6px;border-width:0 1.5px 1.5px 0}
-  #ta{display:block;width:100%;height:100%;resize:none;background:transparent;color:var(--ink);border:0;padding:20px 20px 16px;
-    font:400 17px/1.45 system-ui,Roboto,sans-serif;letter-spacing:0;text-transform:none;user-select:text;-webkit-user-select:text;outline:none;caret-color:var(--line)}
+  #ta{display:block;width:100%;height:100%;resize:none;background:transparent;color:var(--ink);border:0;padding:56px 20px 16px;touch-action:none;
+    font:400 18px/1.45 system-ui,Roboto,sans-serif;letter-spacing:0;text-transform:none;user-select:text;-webkit-user-select:text;outline:none;caret-color:var(--line)}
   #ta::placeholder{color:var(--text);opacity:.6;font:500 12px/2 var(--mono);letter-spacing:.08em;text-transform:uppercase}
   #ta::selection{background:rgba(255,59,48,.45)}
+  #swap{position:absolute;top:6px;right:16px;width:46px;height:46px;display:grid;place-items:center;background:#1a0505cc;border:1px solid var(--line);border-radius:50%}
+  #swap svg{width:22px;height:22px}
 
-  #keys{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-  #keys button{position:relative;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    color:var(--text);font:inherit;font-size:9px;letter-spacing:.14em;text-transform:inherit;
-    border:1px solid var(--line);border-radius:3px;
-    background:radial-gradient(120% 140% at 50% 120%,rgba(255,59,48,.26),rgba(255,59,48,.06) 70%);
-    box-shadow:0 0 0 2.5px rgba(255,59,48,.09);
-    transition:background-color .38s ease-out,color .3s,transform .2s cubic-bezier(.2,.8,.2,1)}
-  #keys button *{pointer-events:none}
-  #keys button svg{width:20px;height:20px;flex:none}
-  #keys button.big svg{width:24px;height:24px}
-  #keys button:nth-child(1){border-top-left-radius:22px}
-  #keys button:nth-child(5){border-top-right-radius:22px}
-  #keys button:nth-child(6){border-bottom-left-radius:22px}
-  #keys button:nth-child(10){border-bottom-right-radius:22px}
-  #keys button:active{background:var(--line);color:#160202;transform:scale(.95);transition:none}
-  #keys button:active .ic path{stroke:#160202;transition:none}
-  #done{background:linear-gradient(180deg,#ff5a4e,#d42419)!important;color:#160202!important;box-shadow:0 0 14px rgba(255,59,48,.45)!important}
-  #done .ic path{stroke:#160202;stroke-width:2}
-  #done:active{background:var(--ink)!important}
-  .lip{flex:none;height:13px;border-radius:2px 2px 7px 7px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;
-    font:700 6.5px/1 var(--cond);letter-spacing:.4em;color:#d9cfd1;opacity:.9;text-shadow:0 -.6px 0 #000;
-    background:linear-gradient(180deg,#8a7e81 0,#4a4245 14%,#2a2426 60%,#4d4447 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 1px #000}
+  #status{pointer-events:auto!important;cursor:pointer}
+  #setup{position:fixed;inset:0;z-index:5;display:none;overflow:auto;background:#070203f2;padding:14px}
+  #setup.open{display:block}
+  #setup form{max-width:420px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #setup h1,#setup p,#setup input{grid-column:1/3}
+  #setup h1{font-size:16px;color:var(--ink);letter-spacing:.3em}
+  #setup p{color:var(--warn);font:500 11px/1.5 var(--mono);text-transform:none;letter-spacing:.02em}
+  #setup input{min-height:44px;padding:0 12px;background:#120304;color:var(--ink);border:1px solid var(--line);border-radius:4px;font:500 16px var(--mono);user-select:text;-webkit-user-select:text}
+  #setup button{min-height:46px;background:#1a0505;color:var(--text);border:1px solid var(--line);border-radius:4px;font:inherit;letter-spacing:.14em;text-transform:inherit}
+  #setup button.go{background:var(--line);color:#160202}
+  #setup #scan{grid-column:1/3}
 
-  /* typing with the phone still in landscape: every pixel counts */
-  @media (orientation:landscape) and (max-height:330px){
-    #type{gap:5px;padding-top:calc(5px + env(safe-area-inset-top));padding-bottom:calc(5px + env(safe-area-inset-bottom))}
-    .thead,.rule,.lip{display:none}
-    #keys{grid-template-columns:repeat(10,1fr)}
-    #keys button{min-height:44px;border-radius:3px!important}
-    #keys button span{display:none}
-    #ta{padding:10px 16px;font-size:16px}
-    .glass{border-radius:3px 18px 3px 3px}
-  }
   @media (max-height:330px){#status{top:14px;grid-template-columns:auto auto auto}#status .st{grid-column:3}#legend{top:14px}}
   @media (max-height:290px){#legend{display:none}}
   @media (max-width:560px){#legend{display:none}}
@@ -157,7 +126,7 @@
 <body>
 <div id="deck">
   <div id="pad">
-    <div id="status"><i class="pip"></i><span class="nm">Ashtop</span><span class="st">DEMO · NOT CONNECTED</span></div>
+    <div id="status"><i class="pip"></i><span class="nm">Playdoc</span><span class="st">NOT CONNECTED</span></div>
     <div id="legend"><i></i><b>TAP</b><span>Left</span><b>2-TAP</b><span>Right</span><b>2-DRAG</b><span>Scroll</span><b>TAP+DRAG</b><span>Hold</span></div>
     <div id="dot"></div>
   </div>
@@ -170,26 +139,99 @@
   <div id="log">ready · drag anywhere on the glass</div>
 </div>
 <div id="type">
-  <div class="thead"><i class="pip"></i><span class="nm">Ashtop</span><span class="ch">/ TEXT LINK</span><span class="st">DEMO</span></div>
-  <div class="rule"></div>
-  <div class="glass"><textarea id="ta" placeholder="Type here. It goes to Ashtop." autocomplete="off"></textarea></div>
-  <div id="keys">
-    <button data-k="Escape" data-i="esc"><span>Esc</span></button><button data-k="Tab" data-i="tab"><span>Tab</span></button><button data-k="ArrowUp" data-i="up" class="big" aria-label="Up"></button><button data-k="Enter" data-i="enter"><span>Enter</span></button><button id="done" data-i="done"><span>Done</span></button>
-    <button data-k="Ctrl+A" data-i="all"><span>All</span></button><button data-k="ArrowLeft" data-i="left" class="big" aria-label="Left"></button><button data-k="ArrowDown" data-i="down" class="big" aria-label="Down"></button><button data-k="ArrowRight" data-i="right" class="big" aria-label="Right"></button><button data-k="Ctrl+Z" data-i="undo"><span>Undo</span></button>
+  <div class="glass">
+    <textarea id="ta" placeholder="Type. It appears on your computer. Drag to move the mouse." autocapitalize="sentences"></textarea>
+    <button id="swap" data-i="swap" aria-label="Back to controls"></button>
   </div>
-  <div class="lip"><span>PLAYDOC</span><span>INPUT DECK · MK I</span></div>
+</div>
+<div id="setup">
+  <form id="pair">
+    <h1>PAIR YOUR COMPUTER</h1>
+    <p id="why">Start the bridge on your computer, then scan the code it shows.</p>
+    <button type="button" id="scan" class="go">Scan code</button>
+    <input id="host" placeholder="Address, e.g. 100.64.0.1:8787" autocapitalize="off" autocomplete="off">
+    <input id="code" placeholder="Code" autocapitalize="characters" autocomplete="off">
+    <button type="button" id="cancel">Close</button>
+    <button type="submit">Connect</button>
+  </form>
 </div>
 <input id="file" type="file" multiple hidden>
 
 <script>
 const $ = id => document.getElementById(id);
-const sent = [];
-// The only exit point. The Ashtop bridge will replace this body with a WebSocket send.
-function send(type, data = {}) {
-  sent.push({type, ...data});
-  if (sent.length > 200) sent.shift();
-  $('log').textContent = type + ' ' + JSON.stringify(data);
+const native = window.Android;                 // present only inside the APK
+const link = {host:'', token:'', socket:null, ready:false, retry:0};
+let stale = true;                              // true once the laptop's cursor may have moved elsewhere
+
+function status(text) { document.querySelector('#status .st').textContent = text; }
+const note = text => $('log').textContent = text;
+
+function showSetup(why) {
+  if (why) $('why').textContent = why;
+  $('host').value = link.host; $('code').value = link.token;
+  $('setup').classList.add('open');
+  if (document.body.classList.contains('typing')) closeKeys();
 }
+const hideSetup = () => $('setup').classList.remove('open');
+
+function connect() {
+  clearTimeout(link.retry);
+  if (link.socket) { link.socket.onclose = link.socket.onmessage = null; link.socket.close(); link.socket = null; }
+  link.ready = false;
+  if (!link.host || !link.token) return showSetup();
+  status('CONNECTING…');
+  let socket;
+  try { socket = new WebSocket(`ws://${link.host}/ws`); }
+  catch { return showSetup('That address is not valid.'); }
+  link.socket = socket;
+  socket.onopen = () => socket.send(JSON.stringify({type:'hello', token:link.token}));
+  socket.onmessage = e => receive(JSON.parse(e.data));
+  socket.onclose = () => {
+    link.ready = false; status('NOT CONNECTED · TAP TO PAIR');
+    link.retry = setTimeout(connect, 1500);
+  };
+}
+
+function receive(m) {
+  if (m.type === 'welcome') { link.ready = true; if (m.name) for (const el of document.querySelectorAll('.nm')) el.textContent = m.name; status('CONNECTED'); hideSetup(); note('ready · drag anywhere on the glass'); }
+  else if (m.type === 'denied') {
+    link.socket.onclose = null; status('NOT PAIRED');
+    showSetup('Your computer refused that code. Scan again, or restart the bridge if you tried many times.');
+  }
+  else if (m.type === 'focus' && m.text && !held()) openKeys(true);
+  else if (m.type === 'clipboard') {
+    if (native) native.setClipboard(m.text); else navigator.clipboard?.writeText(m.text).catch(() => {});
+    note('copied from the computer to this phone');
+  }
+  else if (m.type === 'toast') { note(m.message); native?.toast(m.message); }
+}
+
+// The only exit point to the computer.
+function send(type, data = {}) {
+  if (/^(click|button|clipboard\.push|discord|key|hotkey)$/.test(type)) stale = true;
+  if (!link.ready) { if (type !== 'move' && type !== 'scroll') note('not connected'); return; }
+  link.socket.send(JSON.stringify({type, ...data}));
+  if (!['move','scroll','text','backspace','caret'].includes(type)) note('sent · ' + type);
+}
+setInterval(() => { if (link.ready) link.socket.send('{"type":"ping"}'); }, 3000);
+
+function pair(host, token) {
+  link.host = host.trim().replace(/^\w+:\/\//, '').replace(/\/.*$/, '');
+  if (link.host && !/:\d+$/.test(link.host)) link.host += ':8787';
+  link.token = token.trim().toUpperCase();
+  if (native) native.saveConfig(link.host, link.token);
+  else localStorage.setItem('playdoc', JSON.stringify([link.host, link.token]));
+  hideSetup();
+  connect();
+}
+
+async function pushClipboard() {
+  let text = '';
+  try { text = native ? native.getClipboard() : await navigator.clipboard.readText(); } catch {}
+  if (!text) return note('this phone has nothing to paste');
+  send('clipboard.push', {text: text.slice(0, 50000)});
+}
+
 const buzz = ms => navigator.vibrate && navigator.vibrate(ms);
 
 /* ---------- icons: original line glyphs on a 24 grid, [stroke, fill] ---------- */
@@ -215,6 +257,7 @@ const ICONS = {
   down:   ['M12 4.5V19M5.5 12.5 12 19l6.5-6.5'],
   left:   ['M19.5 12H5M11.5 5.5 5 12l6.5 6.5'],
   right:  ['M4.5 12H19M12.5 5.5 19 12l-6.5 6.5'],
+  swap:   ['M4 9a8 8 0 0 1 14-3.5L20 8M20 3.5V8h-4.5M20 15a8 8 0 0 1-14 3.5L4 16M4 20.5V16h4.5'],
   done:   ['M4.5 12.5l5 5L19.5 7'],
   all:    ['M4.5 8V4.5H8M16 4.5h3.5V8M19.5 16v3.5H16M8 19.5H4.5V16M8.5 10h7M8.5 14h7'],
   undo:   ['M8.5 14.5 4 10l4.5-4.5M4.5 10H14a5.5 5.5 0 0 1 0 11h-3.5'],
@@ -228,13 +271,14 @@ for (const b of document.querySelectorAll('[data-i]'))
   b.insertAdjacentHTML('afterbegin', `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${glyph(b.dataset.i)}</svg>`);
 
 /* ---------- arc keys ---------- */
+const discord = action => () => send('discord', {action});
 const MENUS = {
-  home: [['keys','Keys',()=>openKeys()], ['copy','Copy',()=>send('clipboard.pull')], ['paste','Paste',()=>send('clipboard.push')],
+  home: [['keys','Keys',()=>openKeys()], ['copy','Copy',()=>send('clipboard.pull')], ['paste','Paste',()=>pushClipboard()],
          ['file','Send file',()=>$('file').click()], ['claude','Claude',()=>show('claude')], ['discord','Discord',()=>show('discord')]],
-  discord: [['back','Back',()=>show('home')], ['mute','Mute',()=>send('hotkey',{keys:'Ctrl+Shift+M'})], ['deafen','Deafen',()=>send('hotkey',{keys:'Ctrl+Shift+D'})],
-            ['open','Open',()=>send('app.focus',{app:'discord'})], ['file','Send file',()=>$('file').click()], ['keys','Keys',()=>openKeys()]],
-  claude: [['back','Back',()=>show('home')], ['prompt','Prompt',()=>openKeys()], ['context','Context',()=>send('claude.context',{from:'clipboard'})],
-           ['remote','Remote',()=>send('claude.remote')], ['enter','Enter',()=>send('key',{key:'Enter'})], ['stop','Stop',()=>send('key',{key:'Escape'})]]
+  discord: [['back','Back',()=>show('home')], ['mute','Mute',discord('mute')], ['deafen','Deafen',discord('deafen')],
+            ['open','Open',discord('open')], ['file','Send file',()=>$('file').click()], ['keys','Keys',()=>openKeys()]],
+  claude: [['back','Back',()=>show('home')], ['prompt','Prompt',()=>openKeys()], ['context','Context',()=>pushClipboard()],
+           ['remote','Remote',()=>{ send('claude.remote'); native?.openClaude(); }], ['enter','Enter',()=>send('key',{key:'Enter'})], ['stop','Stop',()=>send('key',{key:'Escape'})]]
 };
 const NS = 'http://www.w3.org/2000/svg';
 let G = null, menu = 'home';
@@ -242,9 +286,12 @@ let G = null, menu = 'home';
 // Geometry: two fans share the bottom edge (keys left, clicks right); the trackpad is the glass between and above them.
 function layout() {
   const W = $('deck').clientWidth, H = $('deck').clientHeight;
+  const shape = screenShape();
+  document.documentElement.style.setProperty('--corner', Math.max(14, shape.radius - 4) + 'px');
   if (!W || !H) return;                              // hidden while typing
-  const m = 8, gap = 8, x0 = m, y0 = m, x1 = W - m, y1 = H - m, Q = Math.PI / 2;
-  const R = Math.round(Math.max(200, Math.min(.75 * (H - 2 * m), Math.max(.34 * W, Math.min(.6 * W, 260)), 330)));
+  const m = 4, gap = 8, x0 = m, y0 = m, x1 = W - m, y1 = H - m, Q = Math.PI / 2;
+  const fr = Math.max(7, shape.radius - m);          // the frame follows the glass of the phone
+  const R = Math.round(Math.max(200, Math.min(.75 * (H - 2 * m), Math.max(.34 * W, Math.min(.6 * W, 260)), Math.max(330, .62 * H))));
   const Rr = Math.round(Math.max(96, Math.min(.78 * R, W - 2 * m - R - 2 * gap - 10)));
   const A = R + gap, B = Rr + gap;
   const P = (c, s, r, a) => f1(c + s * r * Math.sin(a)) + ' ' + f1(y1 - r * Math.cos(a));
@@ -255,8 +302,8 @@ function layout() {
   const arc = (c, s, r, a0 = 0, a1 = Q) => `M${P(c,s,r,a0)}A${r} ${r} 0 0 ${s > 0 ? 1 : 0} ${P(c,s,r,a1)}`;
   G = {x0, x1, y1, R, Rr, seg};
 
-  const ch = Math.min(24, (y1 - B - y0) / 2);
-  const padD = `M${x0+7} ${y0}L${x1-ch} ${y0}L${x1} ${y0+ch}L${x1} ${y1-B}A${B} ${B} 0 0 0 ${x1-B} ${y1}L${x0+A} ${y1}A${A} ${A} 0 0 0 ${x0} ${y1-A}L${x0} ${y0+7}Q${x0} ${y0} ${x0+7} ${y0}Z`;
+  const ch = Math.max(fr, Math.min(24, (y1 - B - y0) / 2));
+  const padD = `M${x0+fr} ${y0}L${x1-ch} ${y0}L${x1} ${y0+ch}L${x1} ${y1-B}A${B} ${B} 0 0 0 ${x1-B} ${y1}L${x0+A} ${y1}A${A} ${A} 0 0 0 ${x0} ${y1-A}L${x0} ${y0+fr}Q${x0} ${y0} ${x0+fr} ${y0}Z`;
   $('pad').style.clipPath = `path('${padD}')`;
 
   let rings = '';
@@ -301,7 +348,7 @@ function layout() {
       <path class="fine" d="${arc(x0, 1, A + 33)}"/>
       <path class="tick" d="${arc(x1, -1, B + 25)}" stroke-width="6" stroke-dasharray="1 5"/>
       <path class="fine" d="${arc(x1, -1, B + 31)}"/>
-      <text class="micro"><textPath href="#tl" startOffset="3%">COMMAND RING · ASHTOP LINK · 06 CH</textPath></text>
+      <text class="micro"><textPath href="#tl" startOffset="3%">COMMAND RING · PLAYDOC LINK · 06 CH</textPath></text>
       <text class="micro"><textPath href="#tr" startOffset="4%">POINTER · L / R</textPath></text>
     </g>
     <path class="frame-g" d="${padD}"/><path class="frame" d="${padD}"/>
@@ -310,7 +357,7 @@ function layout() {
     <path class="tick maj" d="${arc(x0, 1, tr)}" stroke-width="${f1(tw * 1.7)}" stroke-dasharray="1.4 26.1"/>
     <path class="hub" d="M${x0} ${y1}L${P(x0,1,.225*R,0)}A${.225*R} ${.225*R} 0 0 1 ${P(x0,1,.225*R,Q)}Z"/>
     <path class="fine" d="${arc(x0, 1, .19 * R)}" stroke-dasharray="2 3"/>
-    <text id="hubt" x="${x0 + 7}" y="${y1 - 9}"></text>
+    <text id="hubt" x="${x0 + .075 * R}" y="${y1 - .09 * R}"></text>
     <path class="fine" d="${arc(x1, -1, .615 * Rr)}" stroke-dasharray="1 4"/>`;
 
   const hud = $('hud').style;
@@ -331,7 +378,29 @@ function layout() {
     tx.setAttribute('x', f1(x)); tx.setAttribute('y', f1(y + 19));
     tx.style.display = small ? 'none' : '';
   }
+  clearHoles($('status'), shape, fr, 'left', W);
+  clearHoles($('legend'), shape, fr, 'right', W);
   show(menu);
+}
+
+// The shape of this particular screen, as reported by the app. A plain browser reports a rectangle.
+function screenShape() {
+  let s = {};
+  try { s = JSON.parse(window.Android.getScreen()); } catch {}
+  return {radius: s.radius || 0, holes: s.holes || []};
+}
+// Keep a corner label clear of the rounded corner and of any camera hole under it.
+function clearHoles(el, shape, fr, side, W) {
+  const top = Math.max(20, fr * .45);
+  let edge = Math.max(22, fr * .55);
+  el.style.top = top + 'px';
+  el.style[side] = edge + 'px';
+  const height = el.offsetHeight || 70, width = el.offsetWidth || 160;
+  for (const [l, t, r, b] of shape.holes) {
+    const from = side === 'left' ? l : W - r, to = side === 'left' ? r : W - l;
+    if (t < top + height && b > top && from < edge + width && to > edge) edge = to + 10;
+  }
+  el.style[side] = edge + 'px';
 }
 
 function show(name) {
@@ -362,50 +431,63 @@ function show(name) {
   });
 }
 
-/* ---------- trackpad ---------- */
-const pad = $('pad'), fingers = new Map();
-let gesture = null, lastTap = 0, remX = 0, remY = 0, scrollRem = 0;
-pad.addEventListener('pointerdown', e => {
-  pad.setPointerCapture(e.pointerId);
-  fingers.set(e.pointerId, {x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY, t:e.timeStamp});
-  if (fingers.size === 1) gesture = {t:e.timeStamp, max:1, moved:false, dragging:false, armed:e.timeStamp - lastTap < 250};
-  else if (gesture) gesture.max = Math.max(gesture.max, fingers.size);
-});
-pad.addEventListener('pointermove', e => {
-  const f = fingers.get(e.pointerId);
-  if (!f || !gesture) return;
-  const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-  for (const ev of events.length ? events : [e]) {
-    const dx = ev.clientX - f.x, dy = ev.clientY - f.y, dt = Math.max(1, ev.timeStamp - f.t);
-    f.x = ev.clientX; f.y = ev.clientY; f.t = ev.timeStamp;
-    if (Math.hypot(f.x - f.sx, f.y - f.sy) > 8) gesture.moved = true;
-    if (!gesture.moved) { remX += dx; remY += dy; continue; }
-    if (fingers.size >= 2) {                       // scroll
-      scrollRem += dy / fingers.size;
-      const s = Math.trunc(scrollRem); scrollRem -= s;
-      if (s) send('scroll', {dy:s});
-    } else if (gesture.max === 1) {                // move
-      if (gesture.armed && !gesture.dragging) { gesture.dragging = true; send('button', {b:'left', down:true}); buzz(20); }
-      const gain = 1.2 + Math.min(2, Math.hypot(dx, dy) / dt);   // faster swipe, further travel
-      remX += dx * gain; remY += dy * gain;        // keep fractions so no motion is lost
-      const mx = Math.trunc(remX), my = Math.trunc(remY); remX -= mx; remY -= my;
-      if (mx || my) send('move', {dx:mx, dy:my});
+/* ---------- trackpad: the landscape glass, and the typing canvas ---------- */
+const pad = $('pad'), ta = $('ta');
+function surface(el, taps) {                    // taps: false on the canvas, where a tap places the text cursor
+  const fingers = new Map();
+  let gesture = null, lastTap = 0, remX = 0, remY = 0, scrollRem = 0;
+  el.addEventListener('pointerdown', e => {
+    if (taps) el.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId, {x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY, t:e.timeStamp});
+    if (fingers.size === 1) gesture = {t:e.timeStamp, max:1, moved:false, dragging:false, selecting:false, armed:taps && e.timeStamp - lastTap < 250};
+    else if (gesture) gesture.max = Math.max(gesture.max, fingers.size);
+  });
+  el.addEventListener('pointermove', e => {
+    const f = fingers.get(e.pointerId);
+    if (!f || !gesture) return;
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const ev of events.length ? events : [e]) {
+      const dx = ev.clientX - f.x, dy = ev.clientY - f.y, dt = Math.max(1, ev.timeStamp - f.t);
+      f.x = ev.clientX; f.y = ev.clientY; f.t = ev.timeStamp;
+      if (!gesture.moved && Math.hypot(f.x - f.sx, f.y - f.sy) > 8) {
+        gesture.moved = true;
+        gesture.selecting = !taps && ev.timeStamp - gesture.t > 450;   // long press first = selecting text
+      }
+      if (gesture.selecting) continue;
+      if (!gesture.moved) { remX += dx; remY += dy; continue; }
+      if (fingers.size >= 2) {                       // scroll
+        scrollRem += dy / fingers.size;
+        const n = Math.trunc(scrollRem); scrollRem -= n;
+        if (n) send('scroll', {dy:n});
+      } else if (gesture.max === 1) {                // move
+        if (gesture.armed && !gesture.dragging) { gesture.dragging = true; send('button', {b:'left', down:true}); buzz(20); }
+        const gain = 1.2 + Math.min(2, Math.hypot(dx, dy) / dt);   // faster swipe, further travel
+        remX += dx * gain; remY += dy * gain;        // keep fractions so no motion is lost
+        const mx = Math.trunc(remX), my = Math.trunc(remY); remX -= mx; remY -= my;
+        if (mx || my) send('move', {dx:mx, dy:my});
+      }
     }
+    if (el === pad) {                                // compositor-only: no layout during a drag
+      const r = pad.getBoundingClientRect(), dot = $('dot').style;
+      dot.transform = `translate3d(${e.clientX - r.left}px,${e.clientY - r.top}px,0)`; dot.opacity = 1;
+    }
+  });
+  function lift(e) {
+    if (!fingers.delete(e.pointerId) || fingers.size || !gesture) return;
+    const g = gesture; gesture = null; remX = remY = scrollRem = 0; $('dot').style.opacity = 0;
+    if (g.dragging) return send('button', {b:'left', down:false});
+    if (!taps || e.type === 'pointercancel' || g.moved || e.timeStamp - g.t > 250) return;
+    if (g.max === 1) { lastTap = e.timeStamp; send('click', {b:'left'}); buzz(8); }
+    else if (g.max === 2) { send('click', {b:'right'}); buzz(30); }
   }
-  const r = pad.getBoundingClientRect(), dot = $('dot').style;   // compositor-only: no layout during a drag
-  dot.transform = `translate3d(${e.clientX - r.left}px,${e.clientY - r.top}px,0)`; dot.opacity = 1;
-});
-function lift(e) {
-  if (!fingers.delete(e.pointerId) || fingers.size || !gesture) return;
-  const g = gesture; gesture = null; remX = remY = scrollRem = 0; $('dot').style.opacity = 0;
-  if (g.dragging) return send('button', {b:'left', down:false});
-  if (e.type === 'pointercancel' || g.moved || e.timeStamp - g.t > 250) return;
-  if (g.max === 1) { lastTap = e.timeStamp; send('click', {b:'left'}); buzz(8); }
-  else if (g.max === 2) { send('click', {b:'right'}); buzz(30); }
+  el.addEventListener('pointerup', lift);
+  el.addEventListener('pointercancel', lift);
+  return () => fingers.size > 0;
 }
-pad.addEventListener('pointerup', lift);
-pad.addEventListener('pointercancel', lift);
-document.addEventListener('contextmenu', e => e.preventDefault());
+const padHeld = surface(pad, true);
+surface(ta, false);
+const held = () => padHeld() || !!document.querySelector('.click.on');
+document.addEventListener('contextmenu', e => { if (e.target !== ta) e.preventDefault(); });
 
 for (const [id, b] of [['lc','left'], ['rc','right']]) {   // hold to drag with one thumb, move with the other
   const el = $(id); let down = false;
@@ -414,36 +496,51 @@ for (const [id, b] of [['lc','left'], ['rc','right']]) {   // hold to drag with 
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 }
 
-/* ---------- keyboard: portrait while typing, landscape otherwise ---------- */
-const ta = $('ta');
-let previous = '', keyboardSeen = false;
+/* ---------- typing: portrait while typing, landscape otherwise ---------- */
+let remote = [], cursor = 0, keyboardSeen = false;   // what the computer holds, and where its text cursor is
 const tall = {};
-const turn = o => screen.orientation?.lock?.(o).catch(() => {});   // works only in fullscreen or an installed app
-function openKeys() {
+const turn = o => screen.orientation?.lock?.(o).catch(() => {});
+const clearCanvas = () => { ta.value = ''; remote = []; cursor = 0; };
+
+function openKeys(fresh) {
+  if (document.body.classList.contains('typing') || $('setup').classList.contains('open')) return;
+  if (fresh === true || stale) clearCanvas();
+  stale = false;
   document.body.classList.add('typing');
   keyboardSeen = false;
-  ta.focus();                                       // must stay inside the tap, or Android won't raise the keyboard
-  turn('portrait');
+  ta.focus();
+  if (native) native.setTyping(true); else turn('portrait');
 }
 function closeKeys() {
-  ta.blur(); ta.value = previous = '';
+  if (!document.body.classList.contains('typing')) return;
+  ta.blur();
   document.body.classList.remove('typing');
+  if (native) native.setTyping(false); else turn('landscape');
   layout();
-  turn('landscape');
 }
-ta.addEventListener('input', () => {                // diff, so autocorrect and swipe typing arrive correctly
-  const now = ta.value; let i = 0;
-  while (i < now.length && now[i] === previous[i]) i++;
-  if (previous.length > i) send('backspace', {n:[...previous.slice(i)].length});
-  if (now.length > i) send('text', {text:now.slice(i)});
-  previous = now;
+
+ta.addEventListener('input', () => {                // diff, so autocorrect, swipe typing and mid-text edits arrive
+  const now = [...ta.value];
+  let p = 0, q = 0;
+  while (p < now.length && p < remote.length && now[p] === remote[p]) p++;
+  while (q < now.length - p && q < remote.length - p && now[now.length-1-q] === remote[remote.length-1-q]) q++;
+  const removed = remote.length - p - q, added = now.slice(p, now.length - q).join('');
+  if (!removed && !added) return;
+  const target = remote.length - q;
+  if (target !== cursor) send('caret', {n: target - cursor});
+  if (removed) send('backspace', {n: removed});
+  if (added) send('text', {text: added});
+  cursor = now.length - q; remote = now;
+  if (added.endsWith('\n') && !q) clearCanvas();    // Enter at the end sends the line, so start a new one
 });
-$('keys').addEventListener('pointerdown', e => e.preventDefault());   // keep the keyboard open
-$('keys').addEventListener('click', e => {
-  if (e.target.id === 'done') return closeKeys();
-  if (e.target.dataset.k) send('key', {key:e.target.dataset.k});
+ta.addEventListener('beforeinput', e => {           // backspace on an empty canvas still reaches the computer
+  if (!ta.value && e.inputType === 'deleteContentBackward') send('backspace', {n:1});
 });
-visualViewport.addEventListener('resize', () => {   // Android back button hides the keyboard: return to the deck
+$('swap').addEventListener('pointerdown', e => e.preventDefault());
+$('swap').addEventListener('click', closeKeys);
+
+visualViewport.addEventListener('resize', () => {   // browser only; the APK reports this itself
+  if (native) return;
   const w = Math.round(visualViewport.width), h = visualViewport.height;
   tall[w] = Math.max(tall[w] || 0, h);
   if (!document.body.classList.contains('typing')) return;
@@ -451,16 +548,39 @@ visualViewport.addEventListener('resize', () => {   // Android back button hides
   else if (keyboardSeen) closeKeys();
 });
 
-$('file').addEventListener('change', e => {
-  for (const f of e.target.files) send('file.offer', {name:f.name, bytes:f.size});
+/* ---------- files, pairing, start ---------- */
+$('file').addEventListener('change', async e => {
+  const files = [...e.target.files];
+  for (const f of files) {
+    note('sending ' + f.name + '…');
+    try {
+      const url = `http://${link.host}/upload?name=${encodeURIComponent(f.name)}&token=${encodeURIComponent(link.token)}`;
+      const r = await fetch(url, {method:'POST', body:f.slice(0, f.size, 'text/plain')});
+      note(r.ok ? f.name + ' is in Downloads\\Playdoc' : 'send failed (' + r.status + ')');
+      native?.toast(r.ok ? 'Sent ' + f.name : 'Could not send ' + f.name);
+    } catch { note('send failed: ' + f.name); native?.toast('Could not send ' + f.name); }
+  }
   e.target.value = '';
 });
-document.addEventListener('pointerup', () => {      // first touch goes fullscreen so rotation can be locked
+
+$('status').addEventListener('pointerdown', e => e.stopPropagation());
+$('status').addEventListener('pointerup', e => e.stopPropagation());
+$('status').addEventListener('click', () => showSetup());
+$('pair').addEventListener('submit', e => { e.preventDefault(); pair($('host').value, $('code').value); });
+$('cancel').addEventListener('click', hideSetup);
+$('scan').addEventListener('click', () => native ? native.scan() : $('why').textContent = 'Scanning works in the phone app. Type the address and code here.');
+
+if (!native) document.addEventListener('pointerup', () => {   // browser: fullscreen so rotation can be locked
   if (document.fullscreenElement || !matchMedia('(pointer:coarse)').matches) return;
   document.documentElement.requestFullscreen?.().then(() => turn(document.body.classList.contains('typing') ? 'portrait' : 'landscape')).catch(() => {});
 }, {once:true});
 addEventListener('resize', layout);
 layout();
+try {
+  [link.host, link.token] = native ? JSON.parse(native.getConfig())
+    : JSON.parse(localStorage.getItem('playdoc')) || [location.host, ''];
+} catch {}
+connect();
 </script>
 </body>
 </html>
