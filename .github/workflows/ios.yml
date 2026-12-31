@@ -1,0 +1,28 @@
+name: iOS
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ios/**', 'web/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ios/build.sh
+      - name: Launch in a Simulator
+        run: |
+          id=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[5-9]' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" ios/build/sim/Playdoc.app
+          xcrun simctl launch "$id" in.playdoc.ashtop
+          sleep 20
+          xcrun simctl io "$id" screenshot ios/build/screen.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: playdoc-ios
+          path: |
+            ios/build/Playdoc.ipa
+            ios/build/screen.png

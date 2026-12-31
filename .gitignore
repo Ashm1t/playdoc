@@ -7,3 +7,4 @@ dist/
 docs/guide.*
 docs/*.pdf
 docs/deck.v1.html
+ios/build/
