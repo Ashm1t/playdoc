@@ -1,5 +1,5 @@
 // Stand-in for the Tauri backend, loaded only when window.__TAURI__ is absent (a plain browser).
-// It follows desktop/CONTRACT.md. Nothing here reaches a real bridge.
+// Nothing here reaches a real bridge.
 //   ?mock=empty    no phones, no plugins
 //   ?mock=error    the bridge failed to start
 //   ?mock=fail     every save and install is rejected

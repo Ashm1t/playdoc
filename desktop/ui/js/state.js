@@ -1,5 +1,5 @@
 'use strict';
-// What the app knows, and how it is loaded from the backend (desktop/CONTRACT.md).
+// What the app knows, and how it is loaded from the backend.
 /* ---------- state ---------- */
 let T = null;                                    // the Tauri API, or the mock with the same shape
 const invoke = (cmd, args) => T.core.invoke(cmd, args);
