@@ -9,7 +9,8 @@ bundle() {   # sdk, target triple, output folder
   local app="$3/Playdoc.app"
   mkdir -p "$app"
   xcrun -sdk "$1" swiftc -target "$2" -parse-as-library -swift-version 5 -O ios/App.swift -o "$app/Playdoc"
-  cp ios/Info.plist web/index.html "$app/"
+  cp ios/Info.plist "$app/"
+  cp -R web "$app/web"      # the deck: the page with its styles and scripts
   sips -z 120 120 assets/icon.png --out "$app/icon60@2x.png" >/dev/null
   sips -z 180 180 assets/icon.png --out "$app/icon60@3x.png" >/dev/null
 }

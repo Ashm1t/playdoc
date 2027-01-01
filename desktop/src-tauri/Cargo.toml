@@ -1,0 +1,22 @@
+[package]
+name = "playdoc"
+version = "1.1.0"
+license = "GPL-3.0-only"
+edition = "2024"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+playdoc-bridge = { path = "../../bridge" }
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+tokio = { version = "1", features = ["sync", "time"] }
+
+[profile.release]
+lto = true
+strip = true

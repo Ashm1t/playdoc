@@ -89,8 +89,9 @@ final class DeckController: UIViewController, WKUIDelegate, WKNavigationDelegate
 
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardHidden),
                                                name: UIResponder.keyboardDidHideNotification, object: nil)
-        let page = Bundle.main.url(forResource: "index", withExtension: "html")!
-        web.loadFileURL(page, allowingReadAccessTo: page)
+        // The page loads its styles and scripts from the same folder, so that folder is readable, and nothing else.
+        let page = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web")!
+        web.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
     }
 
     override func viewDidLayoutSubviews() {

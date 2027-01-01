@@ -3,12 +3,14 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <queries>
         <package android:name="com.anthropic.claude" />
     </queries>
 
-    <!-- Cleartext is allowed because Tailscale already encrypts the link to the bridge. -->
+    <!-- The socket is plain ws://; the page encrypts every message with the key from the QR code. -->
     <application
         android:label="Playdoc"
         android:icon="@drawable/icon"

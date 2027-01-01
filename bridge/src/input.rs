@@ -112,11 +112,34 @@ fn virtual_key(name: &str) -> Option<VIRTUAL_KEY> {
         "ArrowDown" => VK_DOWN,
         "ArrowLeft" => VK_LEFT,
         "ArrowRight" => VK_RIGHT,
+        "Space" => VK_SPACE,
+        "CapsLock" => VK_CAPITAL,
         _ => match name.as_bytes() {
             [c] if c.is_ascii_alphanumeric() => VIRTUAL_KEY(c.to_ascii_uppercase() as u16),
+            [b'F', number @ ..] => {
+                let n: u16 = std::str::from_utf8(number).ok()?.parse().ok()?;
+                (1..=12).contains(&n).then(|| VIRTUAL_KEY(VK_F1.0 + n - 1))?
+            }
             _ => return None,
         },
     })
+}
+
+/// Every name that can be used in a combination.
+pub fn key_names() -> Vec<String> {
+    let named = ["Ctrl", "Shift", "Alt", "Space", "Enter", "Escape", "Tab", "CapsLock", "Insert"];
+    let arrows = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+    let own = |names: &[&str]| names.iter().map(|&n| n.to_owned()).collect::<Vec<_>>();
+    let mut all = own(&named);
+    all.extend(own(&arrows));
+    all.extend(('A'..='Z').chain('0'..='9').map(String::from));
+    all.extend((1..=12).map(|n| format!("F{n}")));
+    all
+}
+
+/// Whether every part of a combination such as "Ctrl+Shift+M" is a known name.
+pub fn is_hotkey(combo: &str) -> bool {
+    parse(combo).is_some()
 }
 
 fn parse(combo: &str) -> Option<Vec<VIRTUAL_KEY>> {
@@ -146,6 +169,17 @@ mod tests {
     fn parses_combinations() {
         assert_eq!(parse("Ctrl+Shift+M"), Some(vec![VK_CONTROL, VK_SHIFT, VIRTUAL_KEY(b'M' as u16)]));
         assert_eq!(parse("Enter"), Some(vec![VK_RETURN]));
-        assert_eq!(parse("Ctrl+Nope"), None);
+        assert_eq!(parse("F"), Some(vec![VIRTUAL_KEY(b'F' as u16)]));
+        assert_eq!(parse("F12"), Some(vec![VK_F12]));
+        for bad in ["Ctrl+Nope", "F0", "F13", "F+1+", "", "MouseLeft"] {
+            assert_eq!(parse(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn every_listed_name_works() {
+        for name in key_names() {
+            assert!(is_hotkey(&name), "{name}");
+        }
     }
 }

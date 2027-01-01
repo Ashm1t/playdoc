@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Playdoc</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<div id="app">
+  <nav id="rail" aria-label="Sections">
+    <img id="logo" src="logo.png" alt="Playdoc" width="168" height="42">
+    <div id="tabs"></div>
+    <div id="bridge" role="status"></div>
+  </nav>
+  <header id="head">
+    <h1 id="title"></h1>
+    <div id="actions"></div>
+  </header>
+  <main id="view" tabindex="-1"></main>
+  <footer id="lip"><span id="readout" role="status" aria-live="polite"></span></footer>
+</div>
+<datalist id="keylist"></datalist>
+<!-- Ordinary scripts that share one global scope, in this order. shared/deck-shape.js is the phone's own file,
+     copied from web/shared/ by src-tauri/build.rs. -->
+<script src="shared/deck-shape.js"></script>
+<script src="js/dom.js"></script>
+<script src="js/state.js"></script>
+<script src="js/keys.js"></script>
+<script src="js/connect.js"></script>
+<script src="js/deck.js"></script>
+<script src="js/plugins.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>

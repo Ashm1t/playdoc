@@ -8,3 +8,7 @@ docs/guide.*
 docs/*.pdf
 docs/deck.v1.html
 ios/build/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+# copied from web/shared/ by desktop/src-tauri/build.rs
+desktop/ui/shared/

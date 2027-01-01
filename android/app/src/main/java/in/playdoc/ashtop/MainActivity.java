@@ -11,11 +11,15 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.Rect;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.DisplayCutout;
+import android.view.InputDevice;
 import android.view.RoundedCorner;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -37,6 +41,12 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
+
 /** The native shell: rotation, keyboard, clipboard, camera and file picking around the deck page. */
 public class MainActivity extends Activity {
     private static final int PICK_FILES = 7;
@@ -47,6 +57,20 @@ public class MainActivity extends Activity {
     private boolean keyboardSeen;
     private long typingSince;
     private volatile String screen = "{}";   // corner radius and camera holes, in page pixels
+    private WifiManager.WifiLock wifi;   // stops the radio dozing between messages, the main source of lag
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (wifi.isHeld()) wifi.release();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        wifi.acquire();
+    }
+
     private final Runnable showKeyboard = () -> {
         if (!typing) return;
         web.requestFocus();
@@ -56,6 +80,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        wifi = getApplicationContext().getSystemService(WifiManager.class)
+                .createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "playdoc");
+        wifi.setReferenceCounted(false);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().getAttributes().layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
@@ -65,7 +92,16 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.rgb(7, 2, 3));
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(7, 2, 3));
+        // Hand touches to the page as they happen, not batched to the next screen refresh.
+        web.requestUnbufferedDispatch(InputDevice.SOURCE_CLASS_POINTER);
         root.addView(web);
+        // Reconnect the moment Wi-Fi comes back.
+        getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                runOnUiThread(() -> web.evaluateJavascript("window.wake&&wake()", null));
+            }
+        });
         setContentView(root);
 
         // The page fills the whole panel. It is told where the corners and camera holes are,
@@ -238,6 +274,28 @@ public class MainActivity extends Activity {
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
                 }
             });
+        }
+
+        /** Asks the network which machine is running the bridge, for when its address has changed. */
+        @JavascriptInterface
+        public void discover() {
+            new Thread(() -> {
+                try (DatagramSocket socket = new DatagramSocket()) {
+                    socket.setBroadcast(true);
+                    socket.setSoTimeout(800);
+                    byte[] ask = "playdoc?".getBytes(StandardCharsets.US_ASCII);
+                    socket.send(new DatagramPacket(ask, ask.length, InetAddress.getByName("255.255.255.255"), 8787));
+                    DatagramPacket reply = new DatagramPacket(new byte[16], 16);
+                    socket.receive(reply);
+                    String said = new String(reply.getData(), 0, reply.getLength(), StandardCharsets.US_ASCII);
+                    if (said.equals("playdoc!")) {
+                        String address = reply.getAddress().getHostAddress();
+                        runOnUiThread(() -> web.evaluateJavascript("window.found&&found('" + address + "')", null));
+                    }
+                } catch (IOException nobodyAnswered) {
+                    // The page tries again on its own.
+                }
+            }).start();
         }
 
         @JavascriptInterface
